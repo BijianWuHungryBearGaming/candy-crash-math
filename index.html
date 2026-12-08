@@ -240,7 +240,7 @@ td.better { color: var(--c3); font-weight: 600; }
     <div class="panel scroll"><table id="cmp"></table></div>
   </section>
 
-  <section class="section">
+  <section class="section" style="display: none;">
     <h2>Data notes</h2>
     <p class="muted">Points in the two exported files that needed a decision before they could be charted. Nothing here changes the reported RTP.</p>
     <div class="panel"><ul class="notes" id="notes"></ul></div>
@@ -334,7 +334,7 @@ td.better { color: var(--c3); font-weight: 600; }
     $('fs-kv').innerHTML =
       kvRow(buy ? 'Features played' : 'Triggered', fmt(d.fsTriggers)) +
       kvRow('Trigger rate', buy ? 'every round' : fmt(d.fsFreq * 100, 3) + '% (' + oneIn(d.fsOneIn) + ' spins)') +
-      kvRow('Free spins that pay', fmt(d.fsHit, 1) + '%') +
+      kvRow('Free spins hit frequency', fmt(d.fsHit, 1) + '%') +
       kvRow('Free Spins RTP', fmt(d.fsRtp, 2) + '%') +
       kvRow('Highest feature win', fmt(d.fsMaxWin) + 'x') +
       kvRow('Longest cascade chain', fmt(d.fsCascade));
@@ -348,7 +348,7 @@ td.better { color: var(--c3); font-weight: 600; }
     }).join('');
 
     // reel sets
-    $('sets-note').textContent = 'Reel sets A to D in the base game and in Free Spins. The export gives RTP only: set weights, strips and symbols are not in it. "Including Free Spins" reads as the RTP of rounds whose base spin used that set, with the Free Spins it triggered.' + (buy ? ' In buy mode no base wins are paid, so only the Free Spins columns carry RTP.' : '');
+    $('sets-note').textContent = 'Base A, Base B, Base C and Base D were used in base game. Free Spins A, Free Spins B, Free Spins C and Free Spins D were used in Free Spins Game. The export gives RTP only: set weights, strips and symbols are not in it. "Including Free Spins" reads as the RTP of rounds whose base spin used that set, with the Free Spins it triggered.' + (buy ? ' In buy mode no base wins are paid, so only the Free Spins columns carry RTP.' : '');
     var L = ['A', 'B', 'C', 'D'];
     $('bg-table').innerHTML = '<thead><tr><th>Base game set</th><th>Base wins RTP</th><th>Share of base RTP</th><th>Including Free Spins</th><th>Share of total RTP</th></tr></thead><tbody>' +
       L.map(function (l, i) {
@@ -401,7 +401,7 @@ td.better { color: var(--c3); font-weight: 600; }
       ['Free Spins RTP', fmt(a.fsRtp, 2) + '%', fmt(b.fsRtp, 2) + '%'],
       ['Hit frequency', fmt(a.hit, 2) + '%', fmt(b.hit, 2) + '%'],
       ['Average Free Spins win', fmt(a.fsAvg, 1) + 'x', fmt(b.fsAvg, 1) + 'x'],
-      ['Free Spins that pay', fmt(a.fsHit, 1) + '%', fmt(b.fsHit, 1) + '%'],
+      ['Free Spins hit frequency', fmt(a.fsHit, 1) + '%', fmt(b.fsHit, 1) + '%'],
       ['Wins of 100x or more', fmt(a.big100, 3) + '%', fmt(b.big100, 2) + '%'],
       ['Wins of 1,000x or more', fmt((a.dist[10].count) / a.sim * 100, 4) + '%', fmt((b.dist[10].count) / b.sim * 100, 4) + '%'],
       ['Standard deviation (as reported)', fmt(a.sd, 2), fmt(b.sd, 3)],
