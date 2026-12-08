@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Candy Crash Metrics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout concept: one long report with a mode switch. Headline RTP and its split first, then where wins land,
+   then Free Spins, reel-set RTP, volatility, a side-by-side of both modes, and the data notes.
+   Same slate neutrals as the 3 Big Bears report; candy accents. Each RTP source keeps its colour everywhere. */
+:root {
+  --bg: #F0F1F5; --surface: #FFFFFF; --ink: #1A1B2E; --muted: #5B5F77; --line: #D8DAE5; --line-soft: #E9EAF1;
+  --chip: #E6E7F0;
+  --c1: #C0306A; --c2: #D77A00; --c3: #12837D; --c4: #6247C0;
+  --good: #1B7F4B; --good-bg: #DDF2E6; --bad: #B3261E; --bad-bg: #FBE2E0; --warn: #8A5A00; --warn-bg: #FFF0CC;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E0F1B; --surface: #171828; --ink: #EAEAF4; --muted: #9A9DB5; --line: #2B2D44; --line-soft: #202237;
+    --chip: #23253B;
+    --c1: #F0699E; --c2: #F2A93B; --c3: #4FC9C0; --c4: #A18CF2;
+    --good: #5FD398; --good-bg: #153326; --bad: #FF8F86; --bad-bg: #3A1816; --warn: #F2C56B; --warn-bg: #3A2C0E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E0F1B; --surface: #171828; --ink: #EAEAF4; --muted: #9A9DB5; --line: #2B2D44; --line-soft: #202237;
+  --chip: #23253B;
+  --c1: #F0699E; --c2: #F2A93B; --c3: #4FC9C0; --c4: #A18CF2;
+  --good: #5FD398; --good-bg: #153326; --bad: #FF8F86; --bad-bg: #3A1816; --warn: #F2C56B; --warn-bg: #3A2C0E;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(28px, 5vw, 38px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 15px; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
+
+/* header */
+.head { display: grid; gap: 14px; }
+.head-top { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: flex-end; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: 600 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.seg button:hover { border-color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg button:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+
+/* panel */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+.section { display: grid; gap: 16px; }
+.section > p { max-width: 68ch; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 32px; align-items: center; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: clamp(54px, 11vw, 92px); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.big small { font-size: 0.4em; letter-spacing: 0; margin-left: 4px; color: var(--muted); font-weight: 600; }
+.pill { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 600; }
+.pill.good { background: var(--good-bg); color: var(--good); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.stack { display: flex; height: 30px; border-radius: 6px; overflow: hidden; gap: 2px; background: var(--line-soft); }
+.stack span { display: block; height: 100%; min-width: 2px; }
+.legend { display: grid; gap: 0; margin-top: 14px; }
+.legend .row { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.legend .row:first-child { border-top: 0; }
+.sw { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
+.legend .v { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; min-width: 68px; }
+.legend .s { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; min-width: 52px; font-size: 13px; }
+.legend .total { font-weight: 700; }
+
+/* stat strip */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: 1px solid var(--line); }
+.strip > div { padding: 16px 16px 4px 0; display: grid; gap: 2px; align-content: start; }
+.strip .v { font-family: var(--font-display); font-weight: 600; font-size: 26px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.strip .l { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.strip .s { font-size: 13px; color: var(--muted); }
+
+/* bar rows */
+.bars { display: grid; gap: 6px; }
+.brow { display: grid; grid-template-columns: 104px minmax(0, 1fr) 82px 118px; gap: 12px; align-items: center; font-size: 14px; }
+.brow.three { grid-template-columns: 92px minmax(0, 1fr) 72px; }
+.brow.four { grid-template-columns: 92px minmax(0, 1fr) 72px 110px; }
+.brow .lab { font-weight: 500; }
+.brow .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.brow .cnt { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+.track { position: relative; height: 18px; border-radius: 3px;
+  background-image: linear-gradient(to right, var(--line-soft) 1px, transparent 1px); background-size: calc(100% / var(--div, 5)) 100%; }
+.fill { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 2px; background: var(--c1); min-width: 2px; }
+.fill.zero { min-width: 0; }
+.track.plain { background-image: none; background: var(--line-soft); }
+.axis { position: relative; height: 16px; margin-left: 116px; margin-right: 224px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; transform: translateX(-50%); top: 0; white-space: nowrap; }
+.axis span:first-child { transform: none; }
+.axis span:last-child { transform: translateX(-100%); }
+
+/* tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+tr:last-child td { border-bottom: 0; }
+td.name { font-weight: 600; }
+td .role { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 1px; }
+td.better { color: var(--c3); font-weight: 600; }
+
+/* two-column blocks */
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cols > * { min-width: 0; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; margin: 0; }
+.kv dt, .kv dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+.kv dt { color: var(--muted); }
+.kv dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv dt:last-of-type, .kv dd:last-of-type { border-bottom: 0; }
+.split { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 6px 0 10px; }
+
+/* notes */
+.notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.notes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 12px 0; border-top: 1px solid var(--line-soft); align-items: start; }
+.notes li:first-child { border-top: 0; padding-top: 0; }
+.notes li:last-child { padding-bottom: 0; }
+.notes .t { font-weight: 600; }
+.notes .d { color: var(--muted); grid-column: 2; }
+
+@media (max-width: 760px) {
+  .hero, .cols { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 18px; }
+  .brow { grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 8px; }
+  .brow .cnt { display: none; }
+  .brow.four { grid-template-columns: 84px minmax(0, 1fr) 64px; }
+  .axis { margin-left: 92px; margin-right: 72px; }
+  .axis span:nth-child(even) { display: none; }
+  .brow.three { grid-template-columns: 76px minmax(0, 1fr) 60px; }
+}
+@media (prefers-reduced-motion: no-preference) { .fill, .stack span { transition: width 0.4s ease; } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+  <header class="head">
+    <div class="head-top">
+      <div style="display:grid;gap:6px">
+        <span class="eyebrow">Maths report</span>
+        <h1>Candy Crash</h1>
+      </div>
+      <div class="seg" id="mode" role="group" aria-label="Game mode">
+        <button type="button" data-m="normal" aria-pressed="true">Normal mode</button>
+        <button type="button" data-m="buy" aria-pressed="false">Buy bonus mode</button>
+      </div>
+    </div>
+    <div class="chips" id="meta"></div>
+    <p class="muted" style="max-width:72ch" id="intro"></p>
+  </header>
+
+  <section class="panel">
+    <div class="hero">
+      <div style="display:grid;gap:12px">
+        <span class="eyebrow">Return to player</span>
+        <div class="big" id="rtp"></div>
+        <p class="muted" id="rtp-sub"></p>
+        <div id="target"></div>
+      </div>
+      <div>
+        <h3>Where the RTP comes from</h3>
+        <div class="stack" id="stack" style="margin-top:12px"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="strip" id="strip" style="margin-top:24px"></div>
+  </section>
+
+  <section class="section">
+    <h2>Where the wins land</h2>
+    <p class="muted" id="dist-note"></p>
+    <div class="panel">
+      <h3 style="margin-bottom:12px">How often each win size happens</h3>
+      <div class="bars" id="dist" style="--div:5"></div>
+      <div class="axis" id="axis"></div>
+    </div>
+    <div class="panel">
+      <h3>How much RTP each win size pays</h3>
+      <p class="muted" style="margin:4px 0 14px" id="rtpdist-note"></p>
+      <div class="bars" id="rtpdist"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Free Spins</h2>
+    <div class="cols">
+      <div class="panel">
+        <h3 id="fs-title">Average feature win</h3>
+        <div class="num" style="font-family:var(--font-display);font-weight:700;font-size:40px;margin-top:6px" id="fs-avg"></div>
+        <dl class="kv" id="fs-kv" style="margin-top:10px"></dl>
+      </div>
+      <div class="panel">
+        <h3>Scatters that started the feature</h3>
+        <p class="muted" style="margin:4px 0 14px" id="sc-note"></p>
+        <div class="bars" id="scat"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Reel sets</h2>
+    <p class="muted" id="sets-note"></p>
+    <div class="panel scroll"><table id="bg-table"></table></div>
+    <div class="panel scroll"><table id="fg-table"></table></div>
+  </section>
+
+  <section class="section">
+    <h2>Volatility and extremes</h2>
+    <div class="cols">
+      <div class="panel"><dl class="kv" id="vol-kv"></dl></div>
+      <div class="panel"><dl class="kv" id="ext-kv"></dl></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Both modes side by side</h2>
+    <div class="panel scroll"><table id="cmp"></table></div>
+  </section>
+
+  <section class="section">
+    <h2>Data notes</h2>
+    <p class="muted">Points in the two exported files that needed a decision before they could be charted. Nothing here changes the reported RTP.</p>
+    <div class="panel"><ul class="notes" id="notes"></ul></div>
+  </section>
+
+  <section class="section">
+    <h2>Run details</h2>
+    <div class="panel"><dl class="kv" id="run-kv"></dl></div>
+  </section>
+
+</div>
+
+<script id="data" type="application/json">{"normal":{"mode":"normal","title":"Normal mode","sim":100000000,"wager":100000000.0,"totalWin":96026134.6,"diff":-26134.6,"rtp":96.03,"baseRtp":65.25999999999999,"fsRtp":30.759999999999998,"baseSets":[23.78,19.06,16.71,5.722],"fsSets":[8.885,11.4,9.681,0.7969999999999999],"fromBase":[34.0,28.87,23.62,9.542],"hit":33.879999999999995,"baseHit":33.73,"fsAvg":62.8,"fsHit":35.29,"fsTriggers":489901,"fsFreq":0.004899,"fsOneIn":204.1,"variance":451.2,"sd":21.24,"maxMultCount":53,"maxWin":5000.0,"baseCascade":17,"fsCascade":12,"baseMaxWin":2725.0,"fsMaxWin":5000.0,"stage0":489901,"cCash":0.0,"cJack":0.0,"big100":0.05074,"dist":[{"name":"0x","lo":0,"hi":0,"count":66116819,"pct":66.116819,"rtpPct":0.0,"avgWin":null},{"name":"0–1x","lo":0,"hi":1,"count":19971888,"pct":19.971888,"rtpPct":9.832,"avgWin":0.49229196558682886},{"name":"1–2x","lo":1,"hi":2,"count":7540254,"pct":7.540254,"rtpPct":11.62,"avgWin":1.5410621445908852},{"name":"2–5x","lo":2,"hi":5,"count":4009680,"pct":4.00968,"rtpPct":12.57,"avgWin":3.134913509307476},{"name":"5–10x","lo":5,"hi":10,"count":912159,"pct":0.912159,"rtpPct":6.286,"avgWin":6.891342408505535},{"name":"10–20x","lo":10,"hi":20,"count":592535,"pct":0.592535,"rtpPct":8.495999999999999,"avgWin":14.338393512619508},{"name":"20–50x","lo":20,"hi":50,"count":729041,"pct":0.7290409999999999,"rtpPct":18.61,"avgWin":25.52668505612167},{"name":"50–100x","lo":50,"hi":100,"count":76884,"pct":0.07688400000000001,"rtpPct":5.37,"avgWin":69.84548150460434},{"name":"100–500x","lo":100,"hi":500,"count":41799,"pct":0.041798999999999996,"rtpPct":7.124,"avgWin":170.43469939472237},{"name":"500–1,000x","lo":500,"hi":1000,"count":3425,"pct":0.003425,"rtpPct":2.447,"avgWin":714.4525547445255},{"name":"1,000–5,000x","lo":1000,"hi":5000,"count":5516,"pct":0.005516,"rtpPct":13.669999999999998,"avgWin":2478.2451051486582}],"top5000":{"count":0,"pct":0.0},"scatters":[{"n":3,"count":433170,"freq":0.004332},{"n":4,"count":52602,"freq":0.000526},{"n":5,"count":3955,"freq":3.955e-05},{"n":6,"count":171,"freq":1.71e-06},{"n":7,"count":3,"freq":3e-08}],"bucketScale":1.0,"cost":1.0,"created":"2026-December-08 02-55-52-060","command":"","cashBet":1.0,"coinBet":0.01,"currency":"EUR","label":"100m_Summary96"},"buy":{"mode":"buy","title":"Buy bonus mode","sim":10000000,"wager":10000000.0,"totalWin":9592013.175,"diff":7986.825,"rtp":95.92,"baseRtp":0.0,"fsRtp":95.92,"baseSets":[0.0,0.0,0.0,0.0],"fsSets":[27.589999999999996,35.709999999999994,30.2,2.429],"fromBase":[31.119999999999997,30.09,15.479999999999999,19.24],"hit":99.95,"baseHit":0.0,"fsAvg":95.93,"fsHit":44.42,"fsTriggers":10000000,"fsFreq":1.0,"fsOneIn":1.0,"variance":228.6,"sd":1.512,"maxMultCount":96,"maxWin":5000.0,"baseCascade":0,"fsCascade":16,"baseMaxWin":0.0,"fsMaxWin":5000.0,"stage0":10000000,"cCash":0.0,"cJack":0.0,"big100":31.740000000000002,"dist":[{"name":"0x","lo":0,"hi":0,"count":4902,"pct":0.04902,"rtpPct":0.0,"avgWin":null},{"name":"0–1x","lo":0,"hi":1,"count":29488,"pct":0.29488000000000003,"rtpPct":0.0018850000000000002,"avgWin":0.6392430819316333},{"name":"1–2x","lo":1,"hi":2,"count":42564,"pct":0.42563999999999996,"rtpPct":0.006666999999999999,"avgWin":1.5663471478244526},{"name":"2–5x","lo":2,"hi":5,"count":141821,"pct":1.41821,"rtpPct":0.05066,"avgWin":3.5721085029720556},{"name":"5–10x","lo":5,"hi":10,"count":341508,"pct":3.41508,"rtpPct":0.2528,"avgWin":7.402462021387494},{"name":"10–20x","lo":10,"hi":20,"count":447755,"pct":4.47755,"rtpPct":0.7204000000000002,"avgWin":16.089155899989954},{"name":"20–50x","lo":20,"hi":50,"count":3412774,"pct":34.12774,"rtpPct":11.82,"avgWin":34.63458172149694},{"name":"50–100x","lo":50,"hi":100,"count":2405492,"pct":24.05492,"rtpPct":17.41,"avgWin":72.37604614773194},{"name":"100–500x","lo":100,"hi":500,"count":3063631,"pct":30.63631,"rtpPct":53.49,"avgWin":174.59674484296576},{"name":"500–1,000x","lo":500,"hi":1000,"count":72372,"pct":0.72372,"rtpPct":5.157,"avgWin":712.5683966174764},{"name":"1,000–5,000x","lo":1000,"hi":5000,"count":37693,"pct":0.37693000000000004,"rtpPct":7.016,"avgWin":1861.3535669753005}],"top5000":{"count":0,"pct":0.0},"scatters":[{"n":3,"count":7137409,"freq":0.7137},{"n":4,"count":2094331,"freq":0.2094},{"n":5,"count":505540,"freq":0.05055},{"n":6,"count":199906,"freq":0.01999},{"n":7,"count":62814,"freq":0.006281}],"bucketScale":0.0001,"cost":100.0,"created":"2026-December-08 04-33-02-304","command":"BUY_FREESPINS","cashBet":1.0,"coinBet":0.01,"currency":"EUR","label":"BUY_FREESPINS10m_Summary96"}}</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var fmt = function (v, d) { d = d == null ? 0 : d; return Number(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  var oneIn = function (v) { return v > 0 && isFinite(v) ? '1 in ' + fmt(v, v < 10 ? 2 : v < 100 ? 1 : 0) : 'none'; };
+  var pc = function (v) { return v >= 0.01 ? fmt(v, 2) : v >= 0.0001 ? fmt(v, 4) : v > 0 ? fmt(v, 6) : '0'; };
+  var COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+  var ALL = JSON.parse($('data').textContent);
+  var key = 'normal';
+  var HASH = { normal: 'normal', buy: 'buy-bonus' };
+
+  function kvRow(k, v) { return '<dt>' + k + '</dt><dd>' + v + '</dd>'; }
+
+  function render() {
+    var d = ALL[key], buy = key === 'buy', n = d.sim;
+    var rounds = buy ? 'buys' : 'rounds';
+
+    $('meta').innerHTML = [
+      fmt(n) + ' ' + (buy ? 'bought features' : 'rounds'),
+      'bet ' + fmt(d.cashBet, 2) + ' ' + d.currency,
+      buy ? 'buy cost 100x bet (derived)' : 'base game entry',
+      'max win ' + fmt(d.maxWin) + 'x',
+      'run ' + d.created.split(' ')[0]
+    ].map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+    $('intro').textContent = buy
+      ? 'Every round starts inside the bought Free Spins feature, so base game RTP is zero. Wins are shown as multiples of the base bet.'
+      : 'Default mode: a base spin that can trigger Free Spins from 3 to 7 scatters. Wins are shown as multiples of the bet.';
+
+    // hero
+    $('rtp').innerHTML = fmt(d.rtp, 2) + '<small>%</small>';
+    var se = d.sd && !buy ? 1.96 * d.sd / Math.sqrt(n) * 100 : null;
+    $('rtp-sub').textContent = se ? '± ' + fmt(se, 2) + ' points at 95% confidence, worked out from the reported standard deviation and ' + fmt(n) + ' rounds.'
+      : 'Over ' + fmt(n) + ' ' + rounds + '. No confidence interval is given because the standard deviation in this file does not match its variance (see data notes).';
+    var gap = d.rtp - 96;
+    $('target').innerHTML = '<span class="pill ' + (Math.abs(gap) <= 0.1 ? 'good' : 'warn') + '">' + (gap >= 0 ? '+' : '−') + fmt(Math.abs(gap), 2) + ' points vs the 96% target</span>';
+
+    var parts = buy ? [['Free Spins', d.fsRtp]] : [['Base game', d.baseRtp], ['Free Spins', d.fsRtp]];
+    var sum = parts.reduce(function (a, x) { return a + x[1]; }, 0);
+    $('stack').innerHTML = parts.map(function (x, i) { return '<span style="width:' + (x[1] / sum * 100) + '%;background:' + COL[i === 0 && !buy ? 0 : 2] + '" title="' + esc(x[0]) + '"></span>'; }).join('');
+    var rows = parts.map(function (x, i) {
+      return '<div class="row"><span class="sw" style="background:' + COL[i === 0 && !buy ? 0 : 2] + '"></span><span>' + esc(x[0]) + '</span><span class="v">' + fmt(x[1], 2) + '%</span><span class="s">' + fmt(x[1] / d.rtp * 100, 0) + '%</span></div>';
+    });
+    if (buy) rows.unshift('<div class="row"><span class="sw" style="background:var(--line)"></span><span>Base game</span><span class="v">0.00%</span><span class="s">0%</span></div>');
+    rows.push('<div class="row total"><span></span><span>Total RTP</span><span class="v">' + fmt(d.rtp, 2) + '%</span><span class="s"></span></div>');
+    $('legend').innerHTML = rows.join('');
+
+    var stats = [
+      ['Hit frequency', fmt(d.hit, 1) + '%', buy ? 'of bought features pay' : oneIn(100 / d.hit) + ' rounds pay'],
+      ['Std deviation', fmt(d.sd, buy ? 3 : 2), buy ? 'as reported, see data notes' : 'x bet per round'],
+      ['Wins of 100x or more', fmt(d.big100, buy ? 1 : 3) + '%', oneIn(100 / d.big100) + ' ' + rounds],
+      ['Free Spins', buy ? 'Bought' : oneIn(d.fsOneIn), buy ? 'every round' : 'avg win ' + fmt(d.fsAvg, 1) + 'x'],
+      ['Highest win', fmt(d.maxWin) + 'x', 'in Free Spins' + (d.baseMaxWin ? '; base game ' + fmt(d.baseMaxWin) + 'x' : '')]
+    ];
+    $('strip').innerHTML = stats.map(function (x) { return '<div><span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="s">' + esc(x[2]) + '</span></div>'; }).join('');
+
+    // distribution (log scale)
+    var LO = -3, HI = 2;
+    var dist = d.dist.concat([{ name: '5,000x (max)', count: d.top5000.count, pct: d.top5000.pct, rtpPct: 0, avgWin: null }]);
+    $('dist-note').textContent = 'Share of ' + rounds + ' by total win, from the base spin and everything it triggers.' + (buy ? ' A bought round that pays under 100x loses money against the buy cost; ' + fmt(d.dist.filter(function (b) { return b.hi <= 100; }).reduce(function (a, b) { return a + b.count; }, 0) / n * 100, 1) + '% of buys do.' : '');
+    $('dist').innerHTML = dist.map(function (b) {
+      var w = b.pct > 0 ? Math.max(0, (Math.log10(b.pct) - LO) / (HI - LO) * 100) : 0;
+      return '<div class="brow"><span class="lab">' + esc(b.name) + '</span><div class="track"><div class="fill' + (w ? '' : ' zero') + '" style="width:' + w + '%"></div></div><span class="val">' + pc(b.pct) + '%</span><span class="cnt">' + fmt(b.count) + '</span></div>';
+    }).join('');
+    var ticks = ['0.001%', '0.01%', '0.1%', '1%', '10%', '100%'];
+    $('axis').innerHTML = ticks.map(function (t, i) { return '<span style="left:' + (i / 5 * 100) + '%">' + t + '</span>'; }).join('');
+
+    // RTP by win size
+    var rmax = Math.max.apply(null, d.dist.map(function (b) { return b.rtpPct; }));
+    $('rtpdist-note').textContent = 'Each bar is the part of the ' + fmt(d.rtp, 2) + '% RTP that comes from rounds in that win band. The right column is the average win inside the band' + (buy ? ', worked out with the 100x buy cost.' : '.');
+    $('rtpdist').innerHTML = d.dist.filter(function (b) { return b.count && b.hi > 0; }).map(function (b) {
+      return '<div class="brow four"><span class="lab">' + esc(b.name) + '</span><div class="track plain"><div class="fill" style="width:' + (b.rtpPct / rmax * 100) + '%;background:var(--c2)"></div></div><span class="val">' + fmt(b.rtpPct, 2) + '%</span><span class="cnt">' + (b.avgWin ? 'avg ' + fmt(b.avgWin, b.avgWin < 10 ? 1 : 0) + 'x' : '') + '</span></div>';
+    }).join('');
+
+    // Free Spins
+    $('fs-title').textContent = buy ? 'Average bought feature win' : 'Average feature win';
+    $('fs-avg').textContent = fmt(d.fsAvg, 1) + 'x';
+    $('fs-kv').innerHTML =
+      kvRow(buy ? 'Features played' : 'Triggered', fmt(d.fsTriggers)) +
+      kvRow('Trigger rate', buy ? 'every round' : fmt(d.fsFreq * 100, 3) + '% (' + oneIn(d.fsOneIn) + ' spins)') +
+      kvRow('Free spins that pay', fmt(d.fsHit, 1) + '%') +
+      kvRow('Free Spins RTP', fmt(d.fsRtp, 2) + '%') +
+      kvRow('Highest feature win', fmt(d.fsMaxWin) + 'x') +
+      kvRow('Longest cascade chain', fmt(d.fsCascade));
+    var sTot = d.scatters.reduce(function (a, s) { return a + s.count; }, 0), sMax = Math.max.apply(null, d.scatters.map(function (s) { return s.count / sTot * 100; }));
+    $('sc-note').textContent = buy
+      ? 'Share of bought features by the scatter count the buy resolves to. The export does not say how many spins each count awards.'
+      : 'Share of triggers by scatters landing on the base spin: 3 to 7. The right column is how often it happens per base spin. The export does not say how many spins each count awards.';
+    $('scat').innerHTML = d.scatters.map(function (s) {
+      var p = s.count / sTot * 100;
+      return '<div class="brow four"><span class="lab">' + s.n + ' scatters</span><div class="track plain"><div class="fill" style="width:' + (p / sMax * 100) + '%;background:var(--c4)"></div></div><span class="val">' + fmt(p, p < 1 ? 3 : 1) + '%</span><span class="cnt">' + (buy ? fmt(s.count) : oneIn(1 / s.freq)) + '</span></div>';
+    }).join('');
+
+    // reel sets
+    $('sets-note').textContent = 'Reel sets A to D in the base game and in Free Spins. The export gives RTP only: set weights, strips and symbols are not in it. "Including Free Spins" reads as the RTP of rounds whose base spin used that set, with the Free Spins it triggered.' + (buy ? ' In buy mode no base wins are paid, so only the Free Spins columns carry RTP.' : '');
+    var L = ['A', 'B', 'C', 'D'];
+    $('bg-table').innerHTML = '<thead><tr><th>Base game set</th><th>Base wins RTP</th><th>Share of base RTP</th><th>Including Free Spins</th><th>Share of total RTP</th></tr></thead><tbody>' +
+      L.map(function (l, i) {
+        return '<tr><td class="name">Base ' + l + '</td><td>' + fmt(d.baseSets[i], 2) + '%</td><td>' + (d.baseRtp ? fmt(d.baseSets[i] / d.baseRtp * 100, 1) + '%' : '–') + '</td><td>' + fmt(d.fromBase[i], 2) + '%</td><td>' + fmt(d.fromBase[i] / d.rtp * 100, 1) + '%</td></tr>';
+      }).join('') + '</tbody>';
+    $('fg-table').innerHTML = '<thead><tr><th>Free Spins set</th><th>Free Spins RTP</th><th>Share of Free Spins RTP</th></tr></thead><tbody>' +
+      L.map(function (l, i) {
+        return '<tr><td class="name">Free Spins ' + l + '</td><td>' + fmt(d.fsSets[i], 2) + '%</td><td>' + fmt(d.fsSets[i] / d.fsRtp * 100, 1) + '%</td></tr>';
+      }).join('') + '</tbody>';
+
+    // volatility
+    $('vol-kv').innerHTML =
+      kvRow('Standard deviation', fmt(d.sd, buy ? 3 : 2) + (buy ? ' (as reported)' : '')) +
+      kvRow('Variance', fmt(d.variance, 1)) +
+      kvRow('Hit frequency', fmt(d.hit, 2) + '%') +
+      kvRow('Base game hit frequency', buy ? 'not played' : fmt(d.baseHit, 2) + '%') +
+      kvRow('Wins of 100x or more', fmt(d.big100, 3) + '%') +
+      kvRow('Rounds with a win of 1,000x or more', fmt(d.dist[10].count) + ' (' + oneIn(n / d.dist[10].count) + ')');
+    $('ext-kv').innerHTML =
+      kvRow('Highest win', fmt(d.maxWin) + 'x') +
+      kvRow('Highest base game win', buy ? 'not played' : fmt(d.baseMaxWin) + 'x') +
+      kvRow('Highest Free Spins win', fmt(d.fsMaxWin) + 'x') +
+      kvRow('Longest base game cascade chain', buy ? 'not played' : fmt(d.baseCascade)) +
+      kvRow('Longest Free Spins cascade chain', fmt(d.fsCascade)) +
+      kvRow('Max multiplier reached (reported count)', fmt(d.maxMultCount)) +
+      kvRow('Base C cash / jackpot RTP', fmt(d.cCash, 2) + '% / ' + fmt(d.cJack, 2) + '%');
+
+    // run details
+    $('run-kv').innerHTML =
+      kvRow('Summary label', esc(d.label)) +
+      kvRow('Initial command', d.command ? esc(d.command) : 'none (default mode)') +
+      kvRow('Cash bet / coin bet', fmt(d.cashBet, 2) + ' / ' + fmt(d.coinBet, 2) + ' ' + esc(d.currency)) +
+      kvRow('Simulated', fmt(n) + ' ' + rounds) +
+      kvRow('Total wager', fmt(d.wager)) +
+      kvRow('Total win', fmt(d.totalWin, 1)) +
+      kvRow('Shortfall vs 96% of wager', fmt(d.diff, 1) + (d.diff < 0 ? ' (RTP above 96%)' : ' (RTP below 96%)')) +
+      kvRow('Created', esc(d.created));
+
+    document.title = 'Candy Crash Metrics';
+    Array.prototype.forEach.call($('mode').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === key)); });
+  }
+
+  // comparison and notes do not depend on the mode
+  function renderStatic() {
+    var a = ALL.normal, b = ALL.buy;
+    var rows = [
+      ['Rounds simulated', fmt(a.sim), fmt(b.sim)],
+      ['Total RTP', fmt(a.rtp, 2) + '%', fmt(b.rtp, 2) + '%'],
+      ['Base game RTP', fmt(a.baseRtp, 2) + '%', fmt(b.baseRtp, 2) + '%'],
+      ['Free Spins RTP', fmt(a.fsRtp, 2) + '%', fmt(b.fsRtp, 2) + '%'],
+      ['Hit frequency', fmt(a.hit, 2) + '%', fmt(b.hit, 2) + '%'],
+      ['Average Free Spins win', fmt(a.fsAvg, 1) + 'x', fmt(b.fsAvg, 1) + 'x'],
+      ['Free Spins that pay', fmt(a.fsHit, 1) + '%', fmt(b.fsHit, 1) + '%'],
+      ['Wins of 100x or more', fmt(a.big100, 3) + '%', fmt(b.big100, 2) + '%'],
+      ['Wins of 1,000x or more', fmt((a.dist[10].count) / a.sim * 100, 4) + '%', fmt((b.dist[10].count) / b.sim * 100, 4) + '%'],
+      ['Standard deviation (as reported)', fmt(a.sd, 2), fmt(b.sd, 3)],
+      ['Highest win', fmt(a.maxWin) + 'x', fmt(b.maxWin) + 'x'],
+      ['Longest Free Spins cascade chain', fmt(a.fsCascade), fmt(b.fsCascade)]
+    ];
+    $('cmp').innerHTML = '<thead><tr><th>Measure</th><th>Normal mode</th><th>Buy bonus mode</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td class="name">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody>';
+    var notes = [
+      ['Buy mode: standard deviation', 'The file reports a standard deviation of 1.512 next to a variance of 228.6. The square root of 228.6 is 15.12, so the two differ by a factor of ten and neither looks like a spread in x bet (the win bands imply well over 100x). The page shows the reported 1.512 and gives no confidence interval for this mode. Normal mode is consistent: the square root of 451.2 is 21.24.'],
+      ['Buy mode: win-band RTP scale', 'The RTP column of the buy file adds up to 9,592 against a total RTP of 0.9592, so it is scaled by 10,000. It is divided by 10,000 here. The normal mode file adds up to its RTP directly.'],
+      ['Buy mode: cost of 100x', 'The files do not state the buy price. The average win in every band falls inside that band only when the cost is 100x bet, and 95.93x average win against 95.92% RTP gives the same figure. The page uses 100x and labels it derived.'],
+      ['5,000x wins', 'Both files list a highest win of 5,000x and a "max multiplier reached" count (53 in normal mode, 96 in buy mode), yet the "Win At 5000" band reads 0. If that count is rounds that hit the 5,000x cap, it is 1 in 1.89 million normal rounds and 1 in 104,000 buys. The label does not say, so the page shows it as reported.'],
+      ['Shortfall figure', '"Current diff" equals 96% of the wager minus the total win. Negative means the run paid above 96%: normal mode is 0.03 points over, buy mode 0.08 points under.'],
+      ['Reel-set columns', '"From base game" sets add up to the total RTP, so they are read as the full RTP of rounds that started on that base set. The base and Free Spins set rows are different measures and do not add to each other.'],
+      ['Not in the exports', 'Paytable, symbols, reel strips and set weights, scatter-to-spin awards, multiplier rules and the cluster size table. Those sections of the 3 Big Bears page cannot be built until the simulator writes them.']
+    ];
+    $('notes').innerHTML = notes.map(function (x) { return '<li><span class="t">' + esc(x[0]) + '</span><span class="d">' + esc(x[1]) + '</span></li>'; }).join('');
+  }
+
+  $('mode').addEventListener('click', function (e) {
+    var bt = e.target.closest('button'); if (!bt) return;
+    key = bt.getAttribute('data-m'); render();
+    try { history.replaceState(null, '', '#' + HASH[key]); } catch (err) {}
+  });
+  function fromHash() {
+    var h = (location.hash || '').replace('#', '');
+    key = h === 'buy-bonus' ? 'buy' : 'normal'; render();
+  }
+  window.addEventListener('hashchange', fromHash);
+  renderStatic(); fromHash();
+})();
+</script>
+
+</body>
+</html>
