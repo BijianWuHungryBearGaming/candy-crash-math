@@ -1,8 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Candy Crash Metrics</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -62,6 +58,12 @@ p { margin: 0; }
 .seg button:hover { border-color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .seg button:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dl { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--font-body); color: #fff; background: var(--c1); border: 1px solid var(--c1); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.dl:hover { filter: brightness(1.08); }
+.dl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.dl svg { width: 14px; height: 14px; flex: none; }
+#dl-msg { font-size: 13px; color: var(--bad); min-height: 1.2em; }
 
 /* panel */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
@@ -151,9 +153,6 @@ td.better { color: var(--c3); font-weight: 600; }
 }
 @media (prefers-reduced-motion: no-preference) { .fill, .stack span { transition: width 0.4s ease; } }
 </style>
-</head>
-<body>
-
 
 <div class="wrap">
 
@@ -163,11 +162,15 @@ td.better { color: var(--c3); font-weight: 600; }
         <span class="eyebrow">Maths report</span>
         <h1>Candy Crash</h1>
       </div>
-      <div class="seg" id="mode" role="group" aria-label="Game mode">
-        <button type="button" data-m="normal" aria-pressed="true">Normal mode</button>
-        <button type="button" data-m="buy" aria-pressed="false">Buy bonus mode</button>
+      <div class="tools">
+        <div class="seg" id="mode" role="group" aria-label="Game mode">
+          <button type="button" data-m="normal" aria-pressed="true">Normal mode</button>
+          <button type="button" data-m="buy" aria-pressed="false">Buy bonus mode</button>
+        </div>
+        <button type="button" class="dl" id="dl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg><span id="dl-label">Download Excel</span></button>
       </div>
     </div>
+    <div id="dl-msg" role="status" aria-live="polite"></div>
     <div class="chips" id="meta"></div>
     <p class="muted" style="max-width:72ch" id="intro"></p>
   </header>
@@ -194,7 +197,7 @@ td.better { color: var(--c3); font-weight: 600; }
     <p class="muted" id="dist-note"></p>
     <div class="panel">
       <h3 style="margin-bottom:12px">How often each win size happens</h3>
-      <div class="bars" id="dist" style="--div:5"></div>
+      <div class="bars" id="dist" style="--div:6"></div>
       <div class="axis" id="axis"></div>
     </div>
     <div class="panel">
@@ -246,23 +249,27 @@ td.better { color: var(--c3); font-weight: 600; }
     <div class="panel"><ul class="notes" id="notes"></ul></div>
   </section>
 
-  <section class="section">
+  <section class="section"  style="display: none;">
     <h2>Run details</h2>
     <div class="panel"><dl class="kv" id="run-kv"></dl></div>
   </section>
 
 </div>
 
-<script id="data" type="application/json">{"normal":{"mode":"normal","title":"Normal mode","sim":100000000,"wager":100000000.0,"totalWin":96026134.6,"diff":-26134.6,"rtp":96.03,"baseRtp":65.25999999999999,"fsRtp":30.759999999999998,"baseSets":[23.78,19.06,16.71,5.722],"fsSets":[8.885,11.4,9.681,0.7969999999999999],"fromBase":[34.0,28.87,23.62,9.542],"hit":33.879999999999995,"baseHit":33.73,"fsAvg":62.8,"fsHit":35.29,"fsTriggers":489901,"fsFreq":0.004899,"fsOneIn":204.1,"variance":451.2,"sd":21.24,"maxMultCount":53,"maxWin":5000.0,"baseCascade":17,"fsCascade":12,"baseMaxWin":2725.0,"fsMaxWin":5000.0,"stage0":489901,"cCash":0.0,"cJack":0.0,"big100":0.05074,"dist":[{"name":"0x","lo":0,"hi":0,"count":66116819,"pct":66.116819,"rtpPct":0.0,"avgWin":null},{"name":"0–1x","lo":0,"hi":1,"count":19971888,"pct":19.971888,"rtpPct":9.832,"avgWin":0.49229196558682886},{"name":"1–2x","lo":1,"hi":2,"count":7540254,"pct":7.540254,"rtpPct":11.62,"avgWin":1.5410621445908852},{"name":"2–5x","lo":2,"hi":5,"count":4009680,"pct":4.00968,"rtpPct":12.57,"avgWin":3.134913509307476},{"name":"5–10x","lo":5,"hi":10,"count":912159,"pct":0.912159,"rtpPct":6.286,"avgWin":6.891342408505535},{"name":"10–20x","lo":10,"hi":20,"count":592535,"pct":0.592535,"rtpPct":8.495999999999999,"avgWin":14.338393512619508},{"name":"20–50x","lo":20,"hi":50,"count":729041,"pct":0.7290409999999999,"rtpPct":18.61,"avgWin":25.52668505612167},{"name":"50–100x","lo":50,"hi":100,"count":76884,"pct":0.07688400000000001,"rtpPct":5.37,"avgWin":69.84548150460434},{"name":"100–500x","lo":100,"hi":500,"count":41799,"pct":0.041798999999999996,"rtpPct":7.124,"avgWin":170.43469939472237},{"name":"500–1,000x","lo":500,"hi":1000,"count":3425,"pct":0.003425,"rtpPct":2.447,"avgWin":714.4525547445255},{"name":"1,000–5,000x","lo":1000,"hi":5000,"count":5516,"pct":0.005516,"rtpPct":13.669999999999998,"avgWin":2478.2451051486582}],"top5000":{"count":0,"pct":0.0},"scatters":[{"n":3,"count":433170,"freq":0.004332},{"n":4,"count":52602,"freq":0.000526},{"n":5,"count":3955,"freq":3.955e-05},{"n":6,"count":171,"freq":1.71e-06},{"n":7,"count":3,"freq":3e-08}],"bucketScale":1.0,"cost":1.0,"created":"2026-December-08 02-55-52-060","command":"","cashBet":1.0,"coinBet":0.01,"currency":"EUR","label":"100m_Summary96"},"buy":{"mode":"buy","title":"Buy bonus mode","sim":10000000,"wager":10000000.0,"totalWin":9592013.175,"diff":7986.825,"rtp":95.92,"baseRtp":0.0,"fsRtp":95.92,"baseSets":[0.0,0.0,0.0,0.0],"fsSets":[27.589999999999996,35.709999999999994,30.2,2.429],"fromBase":[31.119999999999997,30.09,15.479999999999999,19.24],"hit":99.95,"baseHit":0.0,"fsAvg":95.93,"fsHit":44.42,"fsTriggers":10000000,"fsFreq":1.0,"fsOneIn":1.0,"variance":228.6,"sd":1.512,"maxMultCount":96,"maxWin":5000.0,"baseCascade":0,"fsCascade":16,"baseMaxWin":0.0,"fsMaxWin":5000.0,"stage0":10000000,"cCash":0.0,"cJack":0.0,"big100":31.740000000000002,"dist":[{"name":"0x","lo":0,"hi":0,"count":4902,"pct":0.04902,"rtpPct":0.0,"avgWin":null},{"name":"0–1x","lo":0,"hi":1,"count":29488,"pct":0.29488000000000003,"rtpPct":0.0018850000000000002,"avgWin":0.6392430819316333},{"name":"1–2x","lo":1,"hi":2,"count":42564,"pct":0.42563999999999996,"rtpPct":0.006666999999999999,"avgWin":1.5663471478244526},{"name":"2–5x","lo":2,"hi":5,"count":141821,"pct":1.41821,"rtpPct":0.05066,"avgWin":3.5721085029720556},{"name":"5–10x","lo":5,"hi":10,"count":341508,"pct":3.41508,"rtpPct":0.2528,"avgWin":7.402462021387494},{"name":"10–20x","lo":10,"hi":20,"count":447755,"pct":4.47755,"rtpPct":0.7204000000000002,"avgWin":16.089155899989954},{"name":"20–50x","lo":20,"hi":50,"count":3412774,"pct":34.12774,"rtpPct":11.82,"avgWin":34.63458172149694},{"name":"50–100x","lo":50,"hi":100,"count":2405492,"pct":24.05492,"rtpPct":17.41,"avgWin":72.37604614773194},{"name":"100–500x","lo":100,"hi":500,"count":3063631,"pct":30.63631,"rtpPct":53.49,"avgWin":174.59674484296576},{"name":"500–1,000x","lo":500,"hi":1000,"count":72372,"pct":0.72372,"rtpPct":5.157,"avgWin":712.5683966174764},{"name":"1,000–5,000x","lo":1000,"hi":5000,"count":37693,"pct":0.37693000000000004,"rtpPct":7.016,"avgWin":1861.3535669753005}],"top5000":{"count":0,"pct":0.0},"scatters":[{"n":3,"count":7137409,"freq":0.7137},{"n":4,"count":2094331,"freq":0.2094},{"n":5,"count":505540,"freq":0.05055},{"n":6,"count":199906,"freq":0.01999},{"n":7,"count":62814,"freq":0.006281}],"bucketScale":0.0001,"cost":100.0,"created":"2026-December-08 04-33-02-304","command":"BUY_FREESPINS","cashBet":1.0,"coinBet":0.01,"currency":"EUR","label":"BUY_FREESPINS10m_Summary96"}}</script>
+<script id="data" type="application/json">{"normal":{"mode":"normal","title":"Normal mode","sim":50000000,"wager":50000000.0,"totalWin":47973773.0,"diff":26227.0,"rtp":95.95,"baseRtp":67.03,"fsRtp":28.92,"baseSets":[23.53,20.49,22.52,0.4863],"fsSets":[8.473,10.75,8.953,0.7467],"fromBase":[33.93,30.72,30.46,0.8431],"hit":37.1,"baseHit":37.09,"fsAvg":96.57,"fsHit":40.7,"fsTriggers":149723,"fsFreq":0.002994,"fsOneIn":334.0,"variance":117.0,"sd":10.81,"maxMultCount":39,"maxWin":5000.0,"baseCascade":15,"fsCascade":12,"baseMaxWin":594.0,"fsMaxWin":5000.0,"sdFloor":9.967303860728522,"big100":0.1101,"dist":[{"name":"0x","lo":0,"hi":0,"count":31448190,"pct":62.89638,"rtpPct":0.0,"avgWin":null},{"name":"0–1x","lo":0,"hi":1,"count":9369903,"pct":18.739806,"rtpPct":8.111,"avgWin":0.4328219833225595},{"name":"1–2x","lo":1,"hi":2,"count":5313443,"pct":10.626886,"rtpPct":14.42,"avgWin":1.356935606536101},{"name":"2–5x","lo":2,"hi":5,"count":2698280,"pct":5.39656,"rtpPct":15.11,"avgWin":2.799931808411284},{"name":"5–10x","lo":5,"hi":10,"count":505796,"pct":1.011592,"rtpPct":6.506,"avgWin":6.431446670199054},{"name":"10–20x","lo":10,"hi":20,"count":229671,"pct":0.459342,"rtpPct":5.985,"avgWin":13.02950742583957},{"name":"20–50x","lo":20,"hi":50,"count":330772,"pct":0.661544,"rtpPct":16.0,"avgWin":24.18584402549188},{"name":"50–100x","lo":50,"hi":100,"count":48903,"pct":0.097806,"rtpPct":6.993,"avgWin":71.49868106251151},{"name":"100–500x","lo":100,"hi":500,"count":53477,"pct":0.106954,"rtpPct":19.48,"avgWin":182.13437552592703},{"name":"500–1,000x","lo":500,"hi":1000,"count":1125,"pct":0.00225,"rtpPct":1.58,"avgWin":702.2222222222223},{"name":"1,000–5,000x","lo":1000,"hi":5000,"count":401,"pct":0.000802,"rtpPct":1.372,"avgWin":1710.7231920199504},{"name":"5,000x (max)","lo":5000,"hi":5000,"count":39,"pct":7.8e-05,"rtpPct":0.39,"avgWin":5000.0}],"scatters":[{"n":3,"count":134433,"freq":0.002689},{"n":4,"count":14237,"freq":0.0002847},{"n":5,"count":1004,"freq":2.008e-05},{"n":6,"count":48,"freq":9.6e-07},{"n":7,"count":1,"freq":2e-08}],"bucketScale":1.0,"cost":1.0,"created":"2026-December-18 09-31-19-779","command":"","cashBet":1.0,"coinBet":0.01,"currency":"EUR","label":"50000000_Summary96"},"buy":{"mode":"buy","title":"Buy bonus mode","sim":10000000,"wager":10000000.0,"totalWin":9608321.697,"diff":-8321.697,"rtp":96.08,"baseRtp":0.0,"fsRtp":96.08,"baseSets":[0.0,0.0,0.0,0.0],"fsSets":[27.59,35.8,30.29,2.414],"fromBase":[31.27,30.12,15.49,19.2],"hit":99.94,"baseHit":0.0,"fsAvg":96.08,"fsHit":44.29,"fsTriggers":10000000,"fsFreq":1.0,"fsOneIn":1.0,"variance":143.4,"sd":1.198,"maxMultCount":303,"maxWin":5000.0,"baseCascade":0,"fsCascade":15,"baseMaxWin":0.0,"fsMaxWin":5000.0,"sdFloor":104.7729853656995,"big100":35.27,"dist":[{"name":"0x","lo":0,"hi":0,"count":6105,"pct":0.06105,"rtpPct":0.0,"avgWin":null},{"name":"0–1x","lo":0,"hi":1,"count":31303,"pct":0.31303,"rtpPct":0.001781,"avgWin":0.5689550522314155},{"name":"1–2x","lo":1,"hi":2,"count":53583,"pct":0.53583,"rtpPct":0.007794,"avgWin":1.4545658137842226},{"name":"2–5x","lo":2,"hi":5,"count":173034,"pct":1.73034,"rtpPct":0.05923,"avgWin":3.4230266883965},{"name":"5–10x","lo":5,"hi":10,"count":389581,"pct":3.89581,"rtpPct":0.2845,"avgWin":7.3027175349927225},{"name":"10–20x","lo":10,"hi":20,"count":936712,"pct":9.36712,"rtpPct":1.405,"avgWin":14.999274056486946},{"name":"20–50x","lo":20,"hi":50,"count":2858897,"pct":28.58897,"rtpPct":9.764,"avgWin":34.15303174615944},{"name":"50–100x","lo":50,"hi":100,"count":2023412,"pct":20.23412,"rtpPct":14.62,"avgWin":72.25419242349062},{"name":"100–500x","lo":100,"hi":500,"count":3492151,"pct":34.92151,"rtpPct":65.75,"avgWin":188.27937279917163},{"name":"500–1,000x","lo":500,"hi":1000,"count":20623,"pct":0.20623,"rtpPct":1.469,"avgWin":712.3114968724242},{"name":"1,000–5,000x","lo":1000,"hi":5000,"count":14296,"pct":0.14296,"rtpPct":2.568,"avgWin":1796.3066592053722},{"name":"5,000x (max)","lo":5000,"hi":5000,"count":303,"pct":0.00303,"rtpPct":0.1515,"avgWin":4999.999999999999}],"scatters":[{"n":3,"count":7389491,"freq":0.7389},{"n":4,"count":1927619,"freq":0.1928},{"n":5,"count":433587,"freq":0.04336},{"n":6,"count":187736,"freq":0.01877},{"n":7,"count":61567,"freq":0.006157}],"bucketScale":0.0001,"cost":100.0,"created":"2026-December-17 23-05-39-620","command":"BUY_FREESPINS","cashBet":1.0,"coinBet":0.01,"currency":"EUR","label":"BUY_FREESPINS10m_Summary96"}}</script>
+<script id="xlsx" type="application/json">{"normal":{"name":"50 million runs Candy Crash Normal mode.xlsx","b64":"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"},"buy":{"name":"10 million buy bonus mode Candy Crash.xlsx","b64":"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"}}</script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var fmt = function (v, d) { d = d == null ? 0 : d; return Number(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); };
   var oneIn = function (v) { return v > 0 && isFinite(v) ? '1 in ' + fmt(v, v < 10 ? 2 : v < 100 ? 1 : 0) : 'none'; };
+  var sdTxt = function (x, dp) { return x.sd > 0 ? fmt(x.sd, dp) : 'Not reported'; };
   var pc = function (v) { return v >= 0.01 ? fmt(v, 2) : v >= 0.0001 ? fmt(v, 4) : v > 0 ? fmt(v, 6) : '0'; };
   var COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
   var ALL = JSON.parse($('data').textContent);
+  var XLSX = JSON.parse($('xlsx').textContent);
+  var DL = null;
   var key = 'normal';
   var HASH = { normal: 'normal', buy: 'buy-bonus' };
 
@@ -285,8 +292,8 @@ td.better { color: var(--c3); font-weight: 600; }
 
     // hero
     $('rtp').innerHTML = fmt(d.rtp, 2) + '<small>%</small>';
-    var se = d.sd && !buy ? 1.96 * d.sd / Math.sqrt(n) * 100 : null;
-    $('rtp-sub').textContent = "";
+    var se = d.sd > 0 && !buy ? 1.96 * d.sd / Math.sqrt(n) * 100 : null;
+    $('rtp-sub').textContent = '';
     var gap = d.rtp - 96;
     $('target').innerHTML = '<span class="pill ' + (Math.abs(gap) <= 0.1 ? 'good' : 'warn') + '">' + (gap >= 0 ? '+' : '−') + fmt(Math.abs(gap), 2) + ' points vs the 96% target</span>';
 
@@ -302,23 +309,23 @@ td.better { color: var(--c3); font-weight: 600; }
 
     var stats = [
       ['Hit frequency', fmt(d.hit, 1) + '%', buy ? 'of bought features pay' : oneIn(100 / d.hit) + ' rounds pay'],
-      ['Std deviation', fmt(d.sd, buy ? 3 : 2), buy ? 'as reported, see data notes' : 'x bet per round'],
+      ['Std deviation', sdTxt(d, buy ? 3 : 2), d.sd > 0 ? (buy ? 'as reported, see data notes' : 'x bet per round') : 'file reports 0; at least ' + fmt(d.sdFloor, 1) + 'x from win bands'],
       ['Wins of 100x or more', fmt(d.big100, buy ? 1 : 3) + '%', oneIn(100 / d.big100) + ' ' + rounds],
       ['Free Spins', buy ? 'Bought' : oneIn(d.fsOneIn), buy ? 'every round' : 'avg win ' + fmt(d.fsAvg, 1) + 'x'],
-      ['Highest win', fmt(d.maxWin) + 'x', 'in Free Spins' + (d.baseMaxWin ? '; base game ' + fmt(d.baseMaxWin) + 'x' : '')]
+      ['Max win ' + fmt(d.maxWin) + 'x', d.dist[11].count ? oneIn(n / d.dist[11].count) : 'not reached', fmt(d.dist[11].count) + ' hits' + (d.baseMaxWin >= d.maxWin ? '; base game reaches it too' : '')]
     ];
     $('strip').innerHTML = stats.map(function (x) { return '<div><span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="s">' + esc(x[2]) + '</span></div>'; }).join('');
 
     // distribution (log scale)
-    var LO = -3, HI = 2;
-    var dist = d.dist.concat([{ name: '5,000x (max)', count: d.top5000.count, pct: d.top5000.pct, rtpPct: 0, avgWin: null }]);
+    var LO = -4, HI = 2;
+    var dist = d.dist;
     $('dist-note').textContent = 'Share of ' + rounds + ' by total win, from the base spin and everything it triggers.' + (buy ? ' A bought round that pays under 100x loses money against the buy cost; ' + fmt(d.dist.filter(function (b) { return b.hi <= 100; }).reduce(function (a, b) { return a + b.count; }, 0) / n * 100, 1) + '% of buys do.' : '');
     $('dist').innerHTML = dist.map(function (b) {
       var w = b.pct > 0 ? Math.max(0, (Math.log10(b.pct) - LO) / (HI - LO) * 100) : 0;
       return '<div class="brow"><span class="lab">' + esc(b.name) + '</span><div class="track"><div class="fill' + (w ? '' : ' zero') + '" style="width:' + w + '%"></div></div><span class="val">' + pc(b.pct) + '%</span><span class="cnt">' + fmt(b.count) + '</span></div>';
     }).join('');
-    var ticks = ['0.001%', '0.01%', '0.1%', '1%', '10%', '100%'];
-    $('axis').innerHTML = ticks.map(function (t, i) { return '<span style="left:' + (i / 5 * 100) + '%">' + t + '</span>'; }).join('');
+    var ticks = ['0.0001%', '0.001%', '0.01%', '0.1%', '1%', '10%', '100%'];
+    $('axis').innerHTML = ticks.map(function (t, i) { return '<span style="left:' + (i / 6 * 100) + '%">' + t + '</span>'; }).join('');
 
     // RTP by win size
     var rmax = Math.max.apply(null, d.dist.map(function (b) { return b.rtpPct; }));
@@ -333,7 +340,7 @@ td.better { color: var(--c3); font-weight: 600; }
     $('fs-kv').innerHTML =
       kvRow(buy ? 'Features played' : 'Triggered', fmt(d.fsTriggers)) +
       kvRow('Trigger rate', buy ? 'every round' : fmt(d.fsFreq * 100, 3) + '% (' + oneIn(d.fsOneIn) + ' spins)') +
-      kvRow('Free spins hit frequency', fmt(d.fsHit, 1) + '%') +
+      kvRow('Free spins that pay', fmt(d.fsHit, 1) + '%') +
       kvRow('Free Spins RTP', fmt(d.fsRtp, 2) + '%') +
       kvRow('Highest feature win', fmt(d.fsMaxWin) + 'x') +
       kvRow('Longest cascade chain', fmt(d.fsCascade));
@@ -343,11 +350,11 @@ td.better { color: var(--c3); font-weight: 600; }
       : 'Share of triggers by scatters landing on the base spin: 3 to 7. The right column is how often it happens per base spin. The export does not say how many spins each count awards.';
     $('scat').innerHTML = d.scatters.map(function (s) {
       var p = s.count / sTot * 100;
-      return '<div class="brow four"><span class="lab">' + s.n + ' scatters</span><div class="track plain"><div class="fill" style="width:' + (p / sMax * 100) + '%;background:var(--c4)"></div></div><span class="val">' + fmt(p, p < 1 ? 3 : 1) + '%</span><span class="cnt">' + oneIn(1 / s.freq) + '</span></div>';
+      return '<div class="brow four"><span class="lab">' + s.n + ' scatters</span><div class="track plain"><div class="fill" style="width:' + (p / sMax * 100) + '%;background:var(--c4)"></div></div><span class="val">' + fmt(p, p < 1 ? 3 : 1) + '%</span><span class="cnt">' + (buy ? fmt(s.count) : oneIn(1 / s.freq)) + '</span></div>';
     }).join('');
 
     // reel sets
-    $('sets-note').textContent = 'Base A, Base B, Base C and Base D were used in base game. Free Spins A, Free Spins B, Free Spins C and Free Spins D were used in Free Spins Game. The export gives RTP only: set weights, strips and symbols are not in it. "Including Free Spins" reads as the RTP of rounds whose base spin used that set, with the Free Spins it triggered.' + (buy ? ' In buy mode no base wins are paid, so only the Free Spins columns carry RTP.' : '');
+    $('sets-note').textContent = 'Reel sets A to D in the base game and in Free Spins. The export gives RTP only: set weights, strips and symbols are not in it. "Including Free Spins" reads as the RTP of rounds whose base spin used that set, with the Free Spins it triggered.' + (buy ? ' In buy mode no base wins are paid, so only the Free Spins columns carry RTP.' : '');
     var L = ['A', 'B', 'C', 'D'];
     $('bg-table').innerHTML = '<thead><tr><th>Base game set</th><th>Base wins RTP</th><th>Share of base RTP</th><th>Including Free Spins</th><th>Share of total RTP</th></tr></thead><tbody>' +
       L.map(function (l, i) {
@@ -360,19 +367,21 @@ td.better { color: var(--c3); font-weight: 600; }
 
     // volatility
     $('vol-kv').innerHTML =
-      kvRow('Standard deviation', fmt(d.sd, buy ? 3 : 2) + (buy ? ' (as reported)' : '')) +
-      kvRow('Variance', fmt(d.variance, 1)) +
+      kvRow('Standard deviation', d.sd > 0 ? fmt(d.sd, buy ? 3 : 2) + (buy ? ' (as reported)' : '') : 'Not reported (file shows 0)') +
+      kvRow('Variance', d.variance > 0 ? fmt(d.variance, 1) : 'Not reported (file shows 0)') +
+      kvRow('Spread implied by the win bands', 'at least ' + fmt(d.sdFloor, 1) + 'x') +
       kvRow('Hit frequency', fmt(d.hit, 2) + '%') +
-      kvRow('Base game hit frequency', buy ? 'N/A' : fmt(d.baseHit, 2) + '%') +
+      kvRow('Base game hit frequency', buy ? 'n/a' : fmt(d.baseHit, 2) + '%') +
       kvRow('Wins of 100x or more', fmt(d.big100, 3) + '%') +
-      kvRow('Rounds with a win of 1,000x or more', fmt(d.dist[10].count) + ' (' + oneIn(n / d.dist[10].count) + ')');
+      kvRow('Rounds with a win of 1,000x or more', fmt(d.dist[10].count + d.dist[11].count) + ' (' + oneIn(n / (d.dist[10].count + d.dist[11].count)) + ')');
     $('ext-kv').innerHTML =
       kvRow('Highest win', fmt(d.maxWin) + 'x') +
-      kvRow('Highest base game win', buy ? 'N/A' : fmt(d.baseMaxWin) + 'x') +
+      kvRow('Highest base game win', buy ? 'n/a' : fmt(d.baseMaxWin) + 'x') +
       kvRow('Highest Free Spins win', fmt(d.fsMaxWin) + 'x') +
-      kvRow('Longest base game cascade chain', buy ? 'N/A' : fmt(d.baseCascade)) +
+      kvRow('Longest base game cascade chain', buy ? 'n/a' : fmt(d.baseCascade)) +
       kvRow('Longest Free Spins cascade chain', fmt(d.fsCascade)) +
-      kvRow('Max multiplier reached (reported count)', fmt(d.maxMultCount));
+      kvRow('Rounds at the 5,000x max win', fmt(d.dist[11].count) + ' (' + oneIn(n / d.dist[11].count) + ')') +
+      kvRow('Share of RTP from 5,000x wins', fmt(d.dist[11].rtpPct, 2) + '%');
 
     // run details
     $('run-kv').innerHTML =
@@ -383,9 +392,11 @@ td.better { color: var(--c3); font-weight: 600; }
       kvRow('Total wager', fmt(d.wager)) +
       kvRow('Total win', fmt(d.totalWin, 1)) +
       kvRow('Shortfall vs 96% of wager', fmt(d.diff, 1) + (d.diff < 0 ? ' (RTP above 96%)' : ' (RTP below 96%)')) +
-      kvRow('RTP', (buy? '95.92%' : '96.03%')) +
       kvRow('Created', esc(d.created));
 
+    $('dl-label').textContent = 'Download ' + (buy ? 'buy bonus' : 'normal mode') + ' Excel';
+    $('dl').title = XLSX[key].name;
+    $('dl-msg').textContent = '';
     document.title = 'Candy Crash Metrics';
     Array.prototype.forEach.call($('mode').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === key)); });
   }
@@ -400,26 +411,50 @@ td.better { color: var(--c3); font-weight: 600; }
       ['Free Spins RTP', fmt(a.fsRtp, 2) + '%', fmt(b.fsRtp, 2) + '%'],
       ['Hit frequency', fmt(a.hit, 2) + '%', fmt(b.hit, 2) + '%'],
       ['Average Free Spins win', fmt(a.fsAvg, 1) + 'x', fmt(b.fsAvg, 1) + 'x'],
-      ['Free Spins hit frequency', fmt(a.fsHit, 1) + '%', fmt(b.fsHit, 1) + '%'],
+      ['Free Spins that pay', fmt(a.fsHit, 1) + '%', fmt(b.fsHit, 1) + '%'],
       ['Wins of 100x or more', fmt(a.big100, 3) + '%', fmt(b.big100, 2) + '%'],
-      ['Wins of 1,000x or more', fmt((a.dist[10].count) / a.sim * 100, 4) + '%', fmt((b.dist[10].count) / b.sim * 100, 4) + '%'],
-      ['Standard deviation (as reported)', fmt(a.sd, 2), fmt(b.sd, 3)],
+      ['Wins of 1,000x or more', fmt((a.dist[10].count + a.dist[11].count) / a.sim * 100, 4) + '%', fmt((b.dist[10].count + b.dist[11].count) / b.sim * 100, 4) + '%'],
+      ['Rounds at 5,000x max win', oneIn(a.sim / a.dist[11].count), oneIn(b.sim / b.dist[11].count)],
+      ['Standard deviation (as reported)', sdTxt(a, 2), sdTxt(b, 3)],
       ['Highest win', fmt(a.maxWin) + 'x', fmt(b.maxWin) + 'x'],
       ['Longest Free Spins cascade chain', fmt(a.fsCascade), fmt(b.fsCascade)]
     ];
     $('cmp').innerHTML = '<thead><tr><th>Measure</th><th>Normal mode</th><th>Buy bonus mode</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td class="name">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody>';
+    var gapTxt = function (x) { var g = x.rtp - 96; return fmt(Math.abs(g), 2) + ' points ' + (g >= 0 ? 'over' : 'under'); };
     var notes = [
-      ['Buy mode: standard deviation', 'The file reports a standard deviation of 1.512 next to a variance of 228.6. The square root of 228.6 is 15.12, so the two differ by a factor of ten and neither looks like a spread in x bet (the win bands imply well over 100x). The page shows the reported 1.512 and gives no confidence interval for this mode. Normal mode is consistent: the square root of 451.2 is 21.24.'],
-      ['Buy mode: win-band RTP scale', 'The RTP column of the buy file adds up to 9,592 against a total RTP of 0.9592, so it is scaled by 10,000. It is divided by 10,000 here. The normal mode file adds up to its RTP directly.'],
-      ['Buy mode: cost of 100x', 'The files do not state the buy price. The average win in every band falls inside that band only when the cost is 100x bet, and 95.93x average win against 95.92% RTP gives the same figure. The page uses 100x and labels it derived.'],
-      ['5,000x wins', 'Both files list a highest win of 5,000x and a "max multiplier reached" count (53 in normal mode, 96 in buy mode), yet the "Win At 5000" band reads 0. If that count is rounds that hit the 5,000x cap, it is 1 in 1.89 million normal rounds and 1 in 104,000 buys. The label does not say, so the page shows it as reported.'],
-      ['Shortfall figure', '"Current diff" equals 96% of the wager minus the total win. Negative means the run paid above 96%: normal mode is 0.03 points over, buy mode 0.08 points under.'],
+      a.sd > 0 ? ['Normal mode: standard deviation', 'The file reports a standard deviation of ' + fmt(a.sd, 2) + ' and a variance of ' + fmt(a.variance, 1) + '. The square root of ' + fmt(a.variance, 1) + ' is ' + fmt(Math.sqrt(a.variance), 2) + ', so the two agree, and the win bands imply a spread of at least ' + fmt(a.sdFloor, 1) + 'x bet, which the reported figure clears. The page uses it for the 95% confidence interval on the headline RTP.'] : ['Normal mode: standard deviation', 'The file reports a variance and a standard deviation of 0.0 for ' + fmt(a.sim) + ' rounds, which cannot be right with wins spread this widely. The page shows "Not reported" and gives no confidence interval. The win bands alone put the spread at no less than ' + fmt(a.sdFloor, 1) + 'x bet (the earlier 100 million round file reported 21.24).'],
+      ['Buy mode: standard deviation', 'The file reports a standard deviation of ' + fmt(b.sd, 3) + ' next to a variance of ' + fmt(b.variance, 1) + '. The square root of ' + fmt(b.variance, 1) + ' is ' + fmt(Math.sqrt(b.variance), 2) + ', so the two differ by a factor of ten, and the win bands imply a spread of at least ' + fmt(b.sdFloor, 0) + 'x bet. The page shows the reported ' + fmt(b.sd, 3) + ' and gives no confidence interval for this mode.'],
+      ['Buy mode: win-band RTP scale', 'The RTP column of the buy file adds up to about ' + fmt(b.dist.reduce(function (s, x) { return s + x.rtpPct; }, 0) * 100, 0) + ' against a total RTP of ' + fmt(b.rtp / 100, 4) + ', so it is scaled by 10,000. It is divided by 10,000 here. The normal mode file adds up to its RTP directly.'],
+      ['Buy mode: cost of 100x', 'The files do not state the buy price. The average win in every band falls inside that band only when the cost is 100x bet, and ' + fmt(b.fsAvg, 2) + 'x average win against ' + fmt(b.rtp, 2) + '% RTP gives the same figure. The page uses 100x and labels it derived.'],
+      ['5,000x wins', 'Both files now count rounds at 5,000x: ' + fmt(a.dist[11].count) + ' in normal mode (' + oneIn(a.sim / a.dist[11].count) + ') and ' + fmt(b.dist[11].count) + ' in buy mode (' + oneIn(b.sim / b.dist[11].count) + '). The "max multiplier reached" count (' + fmt(a.maxMultCount) + ' and ' + fmt(b.maxMultCount) + ') ' + (a.maxMultCount === a.dist[11].count && b.maxMultCount === b.dist[11].count ? 'matches these exactly in both files, so it is read as the same event.' : 'does not match these exactly in one of the files (normal ' + fmt(a.maxMultCount) + ' against ' + fmt(a.dist[11].count) + ', buy ' + fmt(b.maxMultCount) + ' against ' + fmt(b.dist[11].count) + '), which the page does not try to explain.')],
+      ['Shortfall figure', '"Current diff" equals 96% of the wager minus the total win. Positive means the run paid under 96%: normal mode is ' + gapTxt(a) + ' 96%, buy mode ' + gapTxt(b) + ' 96%.'],
       ['Reel-set columns', '"From base game" sets add up to the total RTP, so they are read as the full RTP of rounds that started on that base set. The base and Free Spins set rows are different measures and do not add to each other.'],
       ['Not in the exports', 'Paytable, symbols, reel strips and set weights, scatter-to-spin awards, multiplier rules and the cluster size table. Those sections of the 3 Big Bears page cannot be built until the simulator writes them.']
-    ];
+    ].filter(Boolean);
     $('notes').innerHTML = notes.map(function (x) { return '<li><span class="t">' + esc(x[0]) + '</span><span class="d">' + esc(x[1]) + '</span></li>'; }).join('');
   }
+
+  function blobOf(b64) {
+    var bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  if (window.claude && window.claude.use) { window.claude.use('downloads').then(function (d) { DL = d; }, function () {}); }
+  $('dl').addEventListener('click', function () {
+    var f = XLSX[key], blob = blobOf(f.b64), msg = $('dl-msg');
+    msg.textContent = '';
+    if (DL) {
+      DL.save({ filename: f.name, data: blob }).catch(function (e) {
+        if (e && e.code === 'declined') return;
+        msg.textContent = 'This view could not save the file. Open the standalone candy_metrics.html to download it.';
+      });
+      return;
+    }
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  });
 
   $('mode').addEventListener('click', function (e) {
     var bt = e.target.closest('button'); if (!bt) return;
@@ -435,5 +470,4 @@ td.better { color: var(--c3); font-weight: 600; }
 })();
 </script>
 
-</body>
-</html>
+</body></html>
